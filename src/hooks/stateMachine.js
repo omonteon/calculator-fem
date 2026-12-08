@@ -27,26 +27,26 @@ export default function useStateMachine(displayValue, setDisplayValue) {
   const [secondOperand, setSecondOperand] = useState(0);
   const [operator, setOperator] = useState(null);
 
-  function handleDeleteButtonClick() {
+  function getOperandSetter(operandNumber) {
+    return operandNumber === OPERAND.SECOND
+      ? setSecondOperand
+      : setFirstOperand;
+  }
+  function handleDeleteButtonClick(operandNumber = OPERAND.FIRST) {
+    const setOperand = getOperandSetter(operandNumber);
     if (displayValue.length > 1) {
-      setDisplayValue((displayValue) => {
-        return displayValue.slice(0, -1);
-      });
-      setFirstOperand((firstOperand) => {
-        if (displayValue.endsWith(".")) {
-          return firstOperand;
-        }
-        return parseFloat(firstOperand.toString().slice(0, -1));
-      });
+      const newDisplayValue = displayValue.slice(0, -1);
+      setDisplayValue(newDisplayValue);
+      setOperand(parseFloat(newDisplayValue));
     } else {
       setDisplayValue("0");
-      setFirstOperand(0);
+      setOperand(0);
     }
   }
   function handleNumberButtonClick(input, operandNumber = OPERAND.FIRST) {
     if (parseFloat(displayValue) === 0 && !displayValue.includes(".")) {
       setDisplayValue(input);
-      setFirstOperand(parseFloat(input));
+      getOperandSetter(operandNumber)(parseFloat(input));
     } else if (operandNumber === OPERAND.FIRST) {
       setDisplayValue(`${displayValue}${input}`);
       setFirstOperand(parseFloat(`${displayValue}${input}`));
@@ -153,7 +153,7 @@ export default function useStateMachine(displayValue, setDisplayValue) {
         break;
       case 3:
         if (input === "DEL") {
-          handleDeleteButtonClick();
+          handleDeleteButtonClick(OPERAND.SECOND);
         } else {
           handleNumberButtonClick(input, OPERAND.SECOND);
         }
